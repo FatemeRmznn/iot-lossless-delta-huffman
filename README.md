@@ -29,3 +29,7 @@ Reproducible Google Colab pipeline for lossless telemetry compression combining 
    * `02_evaluation_and_baselines.ipynb`
    * `03_ber_and_summary.ipynb`
 3. Keep `train_bundle.pkl` available across the active runtime (or mount Google Drive for persistent storage across sessions).
+
+4. ## Hardware Simulation (ATmega32 @ 8MHz)
+
+![Proteus ATmega32 Simulation](assets/proteus_atmega32.png)
