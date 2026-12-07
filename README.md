@@ -28,8 +28,7 @@ A memory-bounded, low-power telemetry compression pipeline engineered for 8-bit 
 | **Escape ($ESC$) Hit Rate** | $0.97\%$ | $1.49\%$ |
 | **Reconstruction Quality** | **Exact Lossless ($0.00$ error)** | **Exact Lossless ($0.00$ error)** |
 
-<<<<<<< HEAD
----
+
 =======
 ## Hardware Simulation (ATmega32 @ 8MHz)
 >>![Proteus ATmega32 Simulation](assets/proteus_atmega32.png)
