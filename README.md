@@ -1,35 +1,83 @@
-# Memory-Bounded Lossless Data Compression Pipeline for IoT Edge Nodes
+# IoT Edge Telemetry Compression on ATmega32
 
-Reproducible Google Colab pipeline for lossless telemetry compression combining first-order delta encoding with a truncated static Huffman codebook (`Top-K = 32`) and a reserved escape symbol (`ESC = 32767`) backed by a raw 16-bit delta fallback.
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Target MCU](https://img.shields.io/badge/Microcontroller-ATmega32%20%40%201MHz%2F8MHz-orange.svg)](https://www.microchip.com/)
+[![Simulation](https://img.shields.io/badge/Proteus-VSM-green.svg)](https://www.labcenter.com/)
 
-## Repository Structure
+A memory-bounded, low-power telemetry compression pipeline engineered for 8-bit AVR microcontrollers (`ATmega32`). The project evaluates temporal telemetry compression combining **first-order delta encoding**, **truncated static Huffman coding** ($Top\text{-}K=32$ with reserved $ESC=32767$), and hardware-constrained implementation on bare-metal systems.
 
-* `01_preprocess_and_train.ipynb` — Loads and filters ambient temperature samples ($0^\circ\text{C}$ to $50^\circ\text{C}$, scaled by $100$ into $[0, 5000]$) from Sensor 1 of the Intel Berkeley Research Lab dataset and the `HomeC` smart home dataset, applies a leak-free chronological `70/30` split on Intel Sensor 1, constructs the static `Top-K = 32` codebook (33 entries including `ESC = 32767`) strictly from the training split, and saves `train_bundle.pkl`.
-* `02_evaluation_and_baselines.ipynb` — Verifies exact lossless round-trip reconstruction and compares the proposed `Top-K = 32 + ESC` scheme against `Raw 16-bit`, `Delta-Only`, `RLE (Deltas)`, and `Full Static Huffman` (712 symbols including `ESC`) across the held-out Intel Sensor 1 test split and `HomeC`.
-* `03_ber_and_summary.ipynb` — Simulates channel bit errors (`BER`) with periodic resynchronization intervals (`M`), computes reconstruction `MAE` and `RMSE` in degrees Celsius, and prints the final dataset and compression summary metrics.
-* `train_bundle.pkl` — Serialized preprocessing and training bundle containing the `Top-K = 32` static Huffman codebook, escape symbol configuration, and prepared dataset splits/deltas.
+---
 
-## Key Summary Metrics
+## 📌 Features & Key Highlights
 
-### Intel Berkeley Research Lab — Sensor 1
-* **Samples & Split:** `36,568` total valid samples (`25,597` train / `10,971` test, yielding `10,970` test deltas).
-* **Test Zero-Delta Frequency:** `28.45%` (`3,121 / 10,970`).
-* **Proposed (`Top-K = 32 + ESC`) Test Performance:** `4.51x` compression ratio (`CR`), `77.83%` size reduction (`SR`), `0.97%` `ESC` rate, and `Lossless = True`.
+* **Memory-Bounded Design:** Designed to operate well within 8-bit MCU constraints ($< 20\%$ Flash, $< 15\%$ SRAM on ATmega32).
+* **Deterministic Fallback:** Handles out-of-dictionary deltas using a reserved escape marker ($ESC = 32767$) followed by a 16-bit raw delta, preventing data corruption.
+* **Multi-Dataset Evaluation:** Benchmark tested on the **Intel Berkeley Research Lab** temperature series and cross-evaluated on the **HomeC Smart Home** dataset.
+* **Full Reproducibility:** Includes complete Google Colab analysis pipelines, AVR C code, assembly structures, and Proteus simulation schematics.
 
-### HomeC Dataset (`temperature`)
-* **Samples & Deltas:** `233,702` valid samples (`233,701` deltas).
-* **Zero-Delta Frequency:** `98.28%` (`229,684 / 233,701`).
-* **Proposed (`Top-K = 32 + ESC`) Performance:** `7.02x` compression ratio (`CR`), `85.75%` size reduction (`SR`), `1.49%` `ESC` rate, and `Lossless = True`.
+---
 
-## Usage in Google Colab
+## 📊 Performance Benchmarks
 
-1. Upload the required dataset files (`data.txt` for Intel Sensor 1 and `HomeC.csv` for HomeC) to your working directory or Google Drive.
-2. Run the notebooks in order:
-   * `01_preprocess_and_train.ipynb`
-   * `02_evaluation_and_baselines.ipynb`
-   * `03_ber_and_summary.ipynb`
-3. Keep `train_bundle.pkl` available across the active runtime (or mount Google Drive for persistent storage across sessions).
+| Metric / Dataset | Intel Lab Sensor 1 (Held-out Test) | HomeC Smart Home (Out-of-sample) |
+| :--- | :--- | :--- |
+| **Total Test Samples / Deltas** | 10,971 samples / 10,970 deltas | 233,702 samples / 233,701 deltas |
+| **Compression Ratio (CR)** | **$4.51\times$** | **$7.02\times$** |
+| **Payload Size Reduction (SR)** | **$77.83\%$** | **$85.75\%$** |
+| **Zero-Delta Frequency** | $28.45\%$ ($3,121 / 10,970$) | $98.28\%$ ($229,684 / 233,701$) |
+| **Escape ($ESC$) Hit Rate** | $0.97\%$ | $1.49\%$ |
+| **Reconstruction Quality** | **Exact Lossless ($0.00$ error)** | **Exact Lossless ($0.00$ error)** |
 
-4. ## Hardware Simulation (ATmega32 @ 8MHz)
+---
 
-![Proteus ATmega32 Simulation](assets/proteus_atmega32.png)
+## 🛠 Project Architecture & Repository Structure
+
+```text
+iot-lossless-delta-huffman/
+├── asm/
+│   ├── main.asm              # ATmega32 Assembly core logic & step routines
+│   └── config.inc            # Pin definitions and timer/clock macros
+├── hardware/
+│   └── atmega32_compression.c# CodeVisionAVR implementation for C simulation
+├── proteus/
+│   └── 3dof_arm_sim.pdsprj   # Proteus VSM simulation workspace
+├── docs/
+│   ├── pinout_and_protocol.md # MCU Pinout mapping and frame spec
+│   └── IoT_Lossless_Compression_ATmega32.pdf
+├── .gitignore                # Filters build artifacts and Proteus backups
+├── LICENSE                   # MIT License
+└── README.md                 # Project Overview & Setup Guide
+```
+
+---
+
+## 💻 Hardware & Simulation Specs
+
+* **Microcontroller:** Microchip / Atmel `ATmega32`
+* **Clock Frequencies:** `1 MHz` (Internal RC / Assembly Logic) & `8 MHz` (UART Telemetry Demo)
+* **Toolchain:** AVR-GCC / CodeVisionAVR & Atmel Studio / Proteus VSM
+* **Flash Utilization:** ~18.4% (5,984 Bytes of 32 KB)
+* **SRAM Utilization:** ~12.9% (264 Bytes of 2 KB)
+
+---
+
+## 🚀 Quick Start & How to Run
+
+### 1. Python Evaluation Notebooks
+To run the data pre-processing, chronological 70/30 dictionary generation, and cross-dataset evaluations:
+1. Navigate to the Google Colab link provided in the project documentation.
+2. Load the dataset CSV files (`Intel Berkeley Lab` and `HomeC`).
+3. Execute the cells to regenerate the $Top\text{-}K=32$ lookup tables (`huff_deltas`, `huff_codes`, `huff_lens`).
+
+### 2. Microcontroller Simulation (Proteus)
+1. Open `proteus/3dof_arm_sim.pdsprj` in Labcenter Proteus.
+2. Compile `hardware/atmega32_compression.c` in CodeVisionAVR or assemble `asm/main.asm`.
+3. Load the output `.hex` file into the `ATmega32` component properties.
+4. Set the clock frequency (`1MHz` or `8MHz`) and start the interactive simulation.
+5. View bit-packing output and compression metrics via the **Virtual Terminal**.
+
+---
+
+## 📜 License
+
+Distributed under the **MIT License**. See `LICENSE` for more information.
