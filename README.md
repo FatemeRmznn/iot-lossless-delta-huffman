@@ -32,7 +32,7 @@ A memory-bounded, low-power telemetry compression pipeline engineered for 8-bit 
 ---
 =======
 ## Hardware Simulation (ATmega32 @ 8MHz)
->>>>>>> 2fe6bb183f2fb4c1718cab8b59508f1787f5b604
+>>>>>>> assets/proteus_atmega32.png
 
 ## 🛠 Project Architecture & Repository Structure
 
