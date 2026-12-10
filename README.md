@@ -37,16 +37,17 @@ A memory-bounded, low-power telemetry compression pipeline engineered for 8-bit 
 
 ```text
 iot-lossless-delta-huffman/
-├── asm/
-│   ├── main.asm              # ATmega32 Assembly core logic & step routines
-│   └── config.inc            # Pin definitions and timer/clock macros
-├── hardware/
-│   └── atmega32_compression.c# CodeVisionAVR implementation for C simulation
+├── assets/
+│   └── proteus_atmega32            # screenshot
+├── C code/
+│   └── Delta Encoding.c# CodeVisionAVR implementation for C simulation
 ├── proteus/
-│   └── 3dof_arm_sim.pdsprj   # Proteus VSM simulation workspace
+│   └── hardware.pdsprj   # Proteus VSM simulation workspace
 ├── docs/
-│   ├── pinout_and_protocol.md # MCU Pinout mapping and frame spec
-│   └── IoT_Lossless_Compression_ATmega32.pdf
+│   └── IoT_Lossless_Compression_ATmega32 (1).pdf
+├── 01_preprocess_and_train.ipynb
+├── 02_evaluation_and_baselines..ipynb
+├── 03_ber_and_summary.ipynb
 ├── .gitignore                # Filters build artifacts and Proteus backups
 ├── LICENSE                   # MIT License
 └── README.md                 # Project Overview & Setup Guide
